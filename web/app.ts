@@ -49,7 +49,7 @@ function render() {
   out.innerHTML = markedHtml(text, r);
 
   hitsEl.innerHTML = "";
-  for (const h of r.hits) {
+  for (const h of r.hits.filter((x) => x.tier === "slop")) {
     const li = document.createElement("li");
     li.className = h.weight >= 3 ? "w3" : h.weight === 2 ? "w2" : "w1";
     const dup = h.label.includes(h.text);
@@ -59,6 +59,19 @@ function render() {
       (dup ? "" : `<span class="quote">${esc(h.text)}</span>`) +
       `<span class="advice">${esc(h.advice)}</span>`;
     hitsEl.appendChild(li);
+  }
+
+  const styleEl = document.getElementById("style-hits") as HTMLOListElement | null;
+  if (styleEl) {
+    styleEl.innerHTML = "";
+    for (const h of r.hits.filter((x) => x.tier === "style")) {
+      const li = document.createElement("li");
+      li.innerHTML =
+        `<span class="loc">${h.line}:${h.col}</span>` +
+        `<span class="label">${esc(h.label)}</span>` +
+        `<span class="advice">${esc(h.advice)}</span>`;
+      styleEl.appendChild(li);
+    }
   }
 
   const top = [...r.sentences]

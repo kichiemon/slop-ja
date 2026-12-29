@@ -67,6 +67,7 @@ export const RULES = [
     },
     {
         id: "kamoshirenai",
+        tier: "style",
         label: "〜かもしれません",
         category: "stock",
         pattern: /かもしれません/gu,
@@ -219,6 +220,7 @@ export const RULES = [
     },
     {
         id: "kanou-desu",
+        tier: "style",
         label: "〜することができます",
         category: "grammar",
         pattern: /することが(?:でき|可能)/gu,
@@ -227,6 +229,7 @@ export const RULES = [
     },
     {
         id: "ni-okeru",
+        tier: "style",
         label: "〜において",
         category: "grammar",
         pattern: /において/gu,
@@ -235,6 +238,7 @@ export const RULES = [
     },
     {
         id: "ni-kanshite",
+        tier: "style",
         label: "〜に関して",
         category: "grammar",
         pattern: /に関して/gu,
@@ -259,6 +263,7 @@ export const RULES = [
     },
     {
         id: "wo-okonau",
+        tier: "style",
         label: "〜を行う／実施する",
         category: "grammar",
         pattern: /を(?:行う|行います|実施する|実施します)/gu,
@@ -275,6 +280,7 @@ export const RULES = [
     },
     {
         id: "hijou-ni",
+        tier: "style",
         label: "非常に／極めて／著しく",
         category: "stock",
         pattern: /(?:非常に|極めて|著しく|きわめて)/gu,
@@ -283,6 +289,7 @@ export const RULES = [
     },
     {
         id: "habahiroi",
+        tier: "style",
         label: "幅広い／さまざまな",
         category: "stock",
         pattern: /(?:幅広い|さまざまな|様々な)/gu,
@@ -299,6 +306,7 @@ export const RULES = [
     },
     {
         id: "deari-demoaru",
+        tier: "style",
         label: "〜であり、〜でもある",
         category: "structure",
         pattern: /であり[^。\n]{0,30}でも(?:ある|あります)/gu,
@@ -363,6 +371,7 @@ export const RULES = [
     },
     {
         id: "wo-toushite",
+        tier: "style",
         label: "〜を通じて／〜を通して",
         category: "grammar",
         pattern: /を通(?:じて|して)/gu,
@@ -485,6 +494,7 @@ export const RULES = [
     // ---- sentence mechanics ----
     {
         id: "deshou-end",
+        tier: "style",
         label: "〜でしょう。で締める",
         category: "stock",
         pattern: /でしょう[。]/gu,
@@ -493,6 +503,7 @@ export const RULES = [
     },
     {
         id: "bullet-list",
+        tier: "style",
         label: "「・」の並列が5つ以上",
         category: "structure",
         pattern: /(?:\S+・){5,}\S+/gu,
@@ -502,6 +513,7 @@ export const RULES = [
     // ---- symbols ----
     {
         id: "emdash",
+        tier: "style",
         label: "——（ダッシュ）",
         category: "symbol",
         pattern: /——|―{2,}/gu,
@@ -510,6 +522,7 @@ export const RULES = [
     },
     {
         id: "markdown-bold-inline",
+        tier: "style",
         label: "**太字** の多用",
         category: "symbol",
         pattern: /\*\*[^*\n]{1,40}\*\*/gu,
@@ -518,6 +531,7 @@ export const RULES = [
     },
     {
         id: "zenkaku-space",
+        tier: "style",
         label: "全角スペース",
         category: "symbol",
         pattern: /　+/gu,
@@ -526,6 +540,7 @@ export const RULES = [
     },
     {
         id: "exclaim",
+        tier: "style",
         label: "！の連発",
         category: "symbol",
         pattern: /(?:！|!)(?:[^。\n]{0,20}(?:！|!)){1,}/gu,

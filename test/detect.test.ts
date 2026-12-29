@@ -70,3 +70,21 @@ test("empty input is zero, not NaN", () => {
   assert.equal(r.score, 0);
   assert.equal(r.level, "clean");
 });
+
+test("style-tier hits are reported but do not add points", () => {
+  const polite =
+    "この機能をご利用いただくことができます。設定画面において、項目を選択してください。非常に幅広い場面で使えます。";
+  const r = analyze(polite);
+  const style = r.hits.filter((h) => h.tier === "style");
+  const slop = r.hits.filter((h) => h.tier === "slop");
+  assert.ok(style.length >= 2, `expected style hits, got ${style.length}`);
+  assert.equal(slop.length, 0);
+  assert.ok(r.score < 15, `plain polite prose should stay low, got ${r.score}`);
+});
+
+test("slop-tier phrases keep driving the score", () => {
+  const r = analyze("現代社会において、重要なのは多角的な視点です。本記事では解説していきます。");
+  const slop = r.hits.filter((h) => h.tier === "slop");
+  assert.ok(slop.length >= 3);
+  assert.ok(r.score >= 35, `slop prose should score high, got ${r.score}`);
+});

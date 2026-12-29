@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>slop-ja — 日本語の「AIっぽさ」を、その場で採点する</title>
-<meta name="description" content="貼るだけで、日本語の文章に潜む AI っぽい言い回しを指摘し、0〜100 で採点します。規則ベース・オフライン・ブラウザだけで完結。">
+<title>slop-ja — 日本語の slop をその場で採点する</title>
+<meta name="description" content="貼るだけで、日本語の文章に潜む slop（中身を増やさない定型の言い回し）を指摘し、0〜100 で採点します。規則ベース・オフライン・ブラウザだけで完結。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="その文章、AIっぽい？ — slop-ja">
-<meta property="og:description" content="貼るだけで日本語の AI っぽい言い回しを採点。規則ベースで、同じ文には同じ結果。">
+<meta property="og:title" content="その文章、slop っぽい？ — slop-ja">
+<meta property="og:description" content="貼るだけで日本語の slop を採点。規則ベースで、同じ文には同じ結果。">
 <meta property="og:url" content="https://slop-ja.pages.dev/">
 <meta property="og:image" content="https://slop-ja.pages.dev/og.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="その文章、AIっぽい？ — slop-ja">
-<meta name="twitter:description" content="貼るだけで日本語の AI っぽい言い回しを採点。規則ベースで、同じ文には同じ結果。">
+<meta name="twitter:title" content="その文章、slop っぽい？ — slop-ja">
+<meta name="twitter:description" content="貼るだけで日本語の slop を採点。規則ベースで、同じ文には同じ結果。">
 <meta name="twitter:image" content="https://slop-ja.pages.dev/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,8 +32,9 @@
 
 <main>
   <section class="intro">
-    <h1>その文章、AIっぽい？</h1>
+    <h1>その文章、slop っぽい？</h1>
     <p class="lede">貼るだけで採点。指摘はすべて規則で出しているので、同じ文には同じ結果が出ます。</p>
+    <p class="def">ここでいう slop は「削っても内容が変わらない定型の言い回し」です。AI が書いたかどうかは判定しません。丁寧語・専門語・記法の話は点数に含めず、<a href="https://github.com/kichiemon/slop-ja/blob/main/SLOP.md">文体メモ</a>として別に出します。</p>
   </section>
 
   <section class="workbench" aria-label="採点">
@@ -43,7 +44,7 @@
       <div class="editor-foot">
         <span class="hint">入力に合わせて自動で更新</span>
         <span class="examples">
-          <button type="button" class="linkish" data-sample="ai">AIっぽい例</button>
+          <button type="button" class="linkish" data-sample="ai">slop っぽい例</button>
           <button type="button" class="linkish" data-sample="human">人が書いた例</button>
         </span>
       </div>
@@ -67,6 +68,9 @@
 
       <h2>指摘一覧 <span id="count" class="count"></span></h2>
       <ol id="hits" class="hits"></ol>
+
+      <h2>文体メモ <span class="count">点数に含めない</span></h2>
+      <ol id="style-hits" class="hits style-hits"></ol>
     </aside>
   </section>
 
@@ -74,8 +78,8 @@
     <h2>実測</h2>
     <div class="bench-grid">
       <div class="bench-item">
-        <div class="bench-num">0.824</div>
-        <div class="bench-label">文書 AUC（95% CI 0.697–0.932）</div>
+        <div class="bench-num">0.976</div>
+        <div class="bench-label">文書 AUC（95% CI 0.939–0.997）</div>
       </div>
       <div class="bench-item">
         <div class="bench-num">0.712</div>

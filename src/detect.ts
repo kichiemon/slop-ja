@@ -13,6 +13,8 @@ export interface Hit {
   text: string;
   weight: number;
   advice: string;
+  /** 点数に数えるか（slop か、文体メモか） */
+  tier: "slop" | "style";
 }
 
 export type Level = "clean" | "mild" | "sloppy" | "slop";
@@ -75,9 +77,9 @@ export function levelOf(score: number): Level {
 
 export const LEVEL_LABELS: Record<Level, string> = {
   clean: "自然",
-  mild: "ややAIっぽい",
-  sloppy: "AIっぽい",
-  slop: "かなりAIっぽい",
+  mild: "やや slop",
+  sloppy: "slop の疑い",
+  slop: "かなり slop",
 };
 
 /** Build a copy of `text` where fenced code, inline code and URLs are blanked. */
@@ -149,6 +151,7 @@ export function findHits(text: string, opts: AnalyzeOptions = {}): Hit[] {
         text: text.slice(m.index, m.index + m[0].length).trim(),
         weight: rule.weight,
         advice: rule.advice,
+        tier: rule.tier ?? "slop",
       });
     }
   }
@@ -195,6 +198,7 @@ function pointsOfHits(hits: Hit[]): number {
   const seen: Record<string, number> = {};
   let points = 0;
   for (const h of hits) {
+    if (h.tier !== "slop") continue;
     const n = (seen[h.ruleId] = (seen[h.ruleId] ?? 0) + 1);
     if (n <= 2) points += h.weight;  // 3rd+ occurrence of the same rule adds nothing
   }
@@ -224,6 +228,7 @@ export function analyze(text: string, opts: AnalyzeOptions = {}): Report {
   const seen: Record<string, number> = {};
   let phrasePoints = 0;
   for (const h of hits) {
+    if (h.tier !== "slop") continue;
     const n = (seen[h.ruleId] = (seen[h.ruleId] ?? 0) + 1);
     const w = n <= 2 ? h.weight : 0;
     phrasePoints += w;

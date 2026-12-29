@@ -86,25 +86,35 @@ function render(report: Report, name: string, color: boolean): string {
   const sc = report.score;
   const scColor = sc >= 60 ? 31 : sc >= 35 ? 33 : 32;
   lines.push(`${title}${bar(sc, color)}  ${c(String(sc).padStart(3), scColor, color)} / 100  ${LEVEL_LABELS[report.level]}`);
+  const slop = report.hits.filter((h) => h.tier === "slop");
+  const style = report.hits.filter((h) => h.tier === "style");
   if (report.hits.length === 0) {
     lines.push("  指摘はありません。");
     return lines.join("\n");
   }
   lines.push("");
-  for (const h of report.hits) {
+  for (const h of slop) {
     const loc = c(`${h.line}:${h.col}`, 90, color);
     const label = c(h.label, h.weight >= 3 ? 31 : h.weight === 2 ? 33 : 0, color);
     lines.push(`  ${loc}  ${label}  「${h.text}」`);
     lines.push(`         ${c("→ " + h.advice, 90, color)}`);
   }
+  if (style.length) {
+    lines.push("");
+    lines.push(c("  文体メモ（点数に含めない・文体や記法の選択）", 90, color));
+    for (const h of style) {
+      lines.push(c(`  ${h.line}:${h.col}  ${h.label}  「${h.text}」`, 90, color));
+    }
+  }
   return lines.join("\n");
 }
 
 function feedbackText(report: Report): string {
-  const head = `あなたは日本語の文章を直す編集者です。次の文章は slop-ja で「AI っぽい言い回し」を指摘されました（${report.score} / 100、${LEVEL_LABELS[report.level]}）。`;
+  const slop = report.hits.filter((h) => h.tier === "slop");
+  const head = `あなたは日本語の文章を直す編集者です。次の文章は slop-ja で「中身を増やさない定型の言い回し（slop）」を指摘されました（${report.score} / 100、${LEVEL_LABELS[report.level]}）。`;
   const rule = "意味・事実・数字・否定の向きを変えずに、下の指摘だけを直してください。指摘のない文は書き換えないでください。";
-  if (report.hits.length === 0) return `${head}\n${rule}\n\n指摘はありません。`;
-  const lines = report.hits.map((h) => `- ${h.line}:${h.col} 「${h.text}」 ${h.label} → ${h.advice}`);
+  if (slop.length === 0) return `${head}\n${rule}\n\n指摘はありません。`;
+  const lines = slop.map((h) => `- ${h.line}:${h.col} 「${h.text}」 ${h.label} → ${h.advice}`);
   return [
     head,
     rule,

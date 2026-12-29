@@ -323,3 +323,9 @@ footer {
 @media (prefers-reduced-motion: reduce) {
   .bar, .linkish { transition: none; }
 }
+
+/* ---- slop definition note & style-tier list ---- */
+.def { margin: 14px 0 0; font-size: 14px; line-height: 1.85; color: var(--ink-soft); max-width: 640px; }
+.style-hits li { opacity: 0.78; }
+.style-hits .label { font-weight: 400; color: var(--ink-soft); }
+.style-hits .advice { display: none; }

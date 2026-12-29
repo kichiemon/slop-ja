@@ -12,6 +12,8 @@ export interface Hit {
     text: string;
     weight: number;
     advice: string;
+    /** 点数に数えるか（slop か、文体メモか） */
+    tier: "slop" | "style";
 }
 export type Level = "clean" | "mild" | "sloppy" | "slop";
 export interface Sentence {

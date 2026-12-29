@@ -6,11 +6,11 @@
   },
   "mean_score": {
     "ai": 22.545,
-    "wiki": 6.725,
-    "polite": 5.75
+    "wiki": 1.15,
+    "polite": 0.833
   },
-  "auc_ai_vs_wiki": 0.824,
-  "auc_ai_vs_polite": 0.841,
+  "auc_ai_vs_wiki": 0.976,
+  "auc_ai_vs_polite": 0.989,
   "sentence_ending_run_doc_rate": {
     "ai": 0.866,
     "wiki": 0.234,
@@ -18,7 +18,7 @@
   },
   "docs_over_15": {
     "ai": "17/22",
-    "wiki": "5/40",
+    "wiki": "0/40",
     "polite": "0/12"
   }
 }
