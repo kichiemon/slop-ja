@@ -10,13 +10,17 @@
 ## 使い方
 
 ```bash
-npx slop-ja check draft.md
+npx github:kichiemon/slop-ja check draft.md
 ```
+
+npm には近いうちに出します（`npx slop-ja`）。
+
+ブラウザだけで試すなら https://slop-ja.pages.dev/ 。
 
 標準入力からも読めます。
 
 ```bash
-pbpaste | npx slop-ja check -
+pbpaste | npx github:kichiemon/slop-ja check -
 ```
 
 出力:

@@ -38,4 +38,4 @@ runs:
         args=(--min-weight "$SLOP_MIN_WEIGHT")
         if [ -n "$SLOP_IGNORE" ]; then args+=(--ignore "$SLOP_IGNORE"); fi
         if [ "$SLOP_MIN" != "0" ]; then args+=(--min "$SLOP_MIN"); fi
-        npx -y slop-ja@latest check "${args[@]}" $files
+        npx -y github:kichiemon/slop-ja check "${args[@]}" $files
