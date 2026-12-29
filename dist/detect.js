@@ -143,7 +143,8 @@ function scoreOf(points, chars) {
         return 0;
     // Short snippets are damped (350-char floor) so one phrase repeated in a
     // one-liner cannot max out the scale.
-    return Math.min(100, Math.round((points / Math.max(chars, 350)) * 100 * 60));
+    // sqrt の分母: 文字数で割り切ると「水増しすれば点が下がる」ことになるため、長さの効きを弱める。
+    return Math.min(100, Math.round((points / Math.sqrt(Math.max(chars, 350))) * 250));
 }
 /**
  * Score 0..100.
