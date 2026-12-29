@@ -104,6 +104,7 @@ pbpaste | npx github:kichiemon/slop-ja check -
 | yomiyasu-lint | 0.485 | 0.376–0.605 |
 
 文単位（slop-ja）は AUC 0.623、閾値 15 で F1 0.090、最良閾値で F1 0.375。文書の文体差は分けられるが、1 文の判定は弱い。
+文に文書スコアを文脈として混ぜると（α=0）文単位 AUC は 0.894 まで戻る（`benchmark/context_eval.py`）。
 
 開発用セット（小さい・同一題材寄り）での数字:
 
