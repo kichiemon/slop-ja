@@ -25,8 +25,8 @@
 <header class="masthead">
   <div class="brand">slop<span>—</span>ja</div>
   <nav>
+    <a href="#bench">計測</a>
     <a href="https://github.com/kichiemon/slop-ja">GitHub</a>
-    <a href="https://www.npmjs.com/package/slop-ja">npm</a>
   </nav>
 </header>
 
@@ -42,11 +42,17 @@
       <textarea id="input" spellcheck="false" placeholder="ここに日本語の文章を貼り付けてください。">現代社会において、テクノロジーの進化は私たちの生活に大きな変化をもたらしています。特にAIの登場により、業務の効率化が著しく進む一方で、新たな課題も浮き彫りになっています。重要なのは、技術を正しく理解し、適切に活用することではないでしょうか。本記事では、AIがビジネスに与える影響について、多角的な視点から解説していきます。</textarea>
       <div class="editor-foot">
         <span class="hint">入力に合わせて自動で更新</span>
-        <button type="button" id="sample" class="linkish">例文を入れる</button>
+        <span class="examples">
+          <button type="button" class="linkish" data-sample="ai">AIっぽい例</button>
+          <button type="button" class="linkish" data-sample="human">人が書いた例</button>
+        </span>
       </div>
 
       <h2>指摘箇所</h2>
       <div id="marked" class="marked"></div>
+
+      <h2>文ごとの点数 <span class="count">0–100・文書の点とは別計算／点の高い順</span></h2>
+      <ol id="sentences" class="sentences"></ol>
     </div>
 
     <aside class="col-side">
@@ -64,9 +70,35 @@
     </aside>
   </section>
 
+  <section class="bench" id="bench" aria-label="計測結果">
+    <h2>実測</h2>
+    <div class="bench-grid">
+      <div class="bench-item">
+        <div class="bench-num">0.896</div>
+        <div class="bench-label">文書 AUC（95% CI 0.792–0.983）</div>
+      </div>
+      <div class="bench-item">
+        <div class="bench-num">0.712</div>
+        <div class="bench-label">比較: slop-check の AUC</div>
+      </div>
+      <div class="bench-item">
+        <div class="bench-num">4.0<span>MB/s</span></div>
+        <div class="bench-label">1MB を 247ms（Node 22 / Apple Silicon）</div>
+      </div>
+      <div class="bench-item">
+        <div class="bench-num">65</div>
+        <div class="bench-label">規則＋文のリズム3指標</div>
+      </div>
+    </div>
+    <p class="bench-note">日本語版 Wikipedia 40 記事 vs モデル 22 文書。データと手法は <a href="https://github.com/kichiemon/slop-ja/blob/main/PAPER.md">PAPER.md</a>、生データは <a href="https://github.com/kichiemon/slop-ja/tree/main/benchmark">benchmark/</a> に。</p>
+  </section>
+
   <section class="cli">
     <h2>コマンドラインから</h2>
-    <pre><code>npx slop-ja check draft.md</code></pre>
+    <div class="cli-row">
+      <pre><code>npx github:kichiemon/slop-ja check draft.md</code></pre>
+      <button type="button" id="copy-json" class="linkish">結果をJSONでコピー</button>
+    </div>
     <p class="note">規則は <span id="rulecount"></span>。外部送信もモデル呼び出しもありません。</p>
   </section>
 </main>

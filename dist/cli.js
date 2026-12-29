@@ -13,6 +13,7 @@ const HELP = `slop-ja — 日本語の「AIっぽさ」をその場で採点す�
   --min <n>         点数が n 未満なら終了コード 1
   --min-weight <n>  重み n 未満の指摘を無視（1〜3）
   --ignore <id>     ルールを無視（カンマ区切りで複数）
+  --feedback        AI への修正指示（プロンプト）として出力
   --no-color        色を付けない（NO_COLOR 環境変数も可）
   -h, --help        このヘルプ
   -v, --version     バージョン
@@ -26,6 +27,7 @@ function parseArgs(argv) {
         min: null,
         minWeight: 1,
         ignore: [],
+        feedback: false,
         color: process.stdout.isTTY && !process.env.NO_COLOR && !process.env.NO_COLOR?.trim(),
         files: [],
     };
@@ -44,6 +46,8 @@ function parseArgs(argv) {
             o.json = true;
         else if (a === "--score-only")
             o.scoreOnly = true;
+        else if (a === "--feedback")
+            o.feedback = true;
         else if (a === "--no-color")
             o.color = false;
         else if (a === "--min")
@@ -90,6 +94,25 @@ function render(report, name, color) {
     }
     return lines.join("\n");
 }
+function feedbackText(report) {
+    const head = `あなたは日本語の文章を直す編集者です。次の文章は slop-ja で「AI っぽい言い回し」を指摘されました（${report.score} / 100、${LEVEL_LABELS[report.level]}）。`;
+    const rule = "意味・事実・数字・否定の向きを変えずに、下の指摘だけを直してください。指摘のない文は書き換えないでください。";
+    if (report.hits.length === 0)
+        return `${head}\n${rule}\n\n指摘はありません。`;
+    const lines = report.hits.map((h) => `- ${h.line}:${h.col} 「${h.text}」 ${h.label} → ${h.advice}`);
+    return [
+        head,
+        rule,
+        "",
+        "## 指摘",
+        ...lines,
+        "",
+        "## 直すときの原則",
+        "- advice は方向のヒントであり、そのまま置換してよい文面ではない",
+        "- 1 文に複数の指摘があるときは、まとめて自然に書き直す",
+        "- 書き直したら slop-ja で再採点し、点数が下がったかを確かめる",
+    ].join("\n");
+}
 function main() {
     const o = parseArgs(process.argv.slice(2));
     const inputs = o.files.length ? o.files : ["-"];
@@ -114,6 +137,9 @@ function main() {
     }
     else if (o.scoreOnly) {
         process.stdout.write(results.map((r) => r.report.score).join("\n") + "\n");
+    }
+    else if (o.feedback) {
+        process.stdout.write(results.map((r) => feedbackText(r.report)).join("\n\n---\n\n") + "\n");
     }
     else {
         process.stdout.write(results.map((r) => render(r.report, r.name, o.color)).join("\n\n") + "\n");

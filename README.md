@@ -92,6 +92,16 @@ pbpaste | npx github:kichiemon/slop-ja check -
 
 コードブロック、インラインコード、URL は判定対象から外しています。
 
+## AI へのフィードバックに使う
+
+`--feedback` を付けると、指摘を AI に渡すための日本語の指示文に整形して出力します。
+
+```bash
+npx github:kichiemon/slop-ja check draft.md --feedback > feedback.txt
+```
+
+出力をそのまま AI エージェントのプロンプトに貼り、書き直させ、もう一度 `check` にかけて点数が下がったかを確かめる、という往復ができます。実測では AI っぽい見本（100点）を 1 往復で 14 点まで下げられました。指摘は「行:桁・該当語・ルール名・直す方向」の形で、置換文字列ではないので、AI は文脈に合わせて書き直せます。
+
 ## 計測結果（このリポジトリで実測）
 
 公開ベンチマーク（日本語版 Wikipedia 40 記事 vs モデル 22 文書）での比較。詳細と方法は [PAPER.md](PAPER.md)、生データは `benchmark/results.json`。
