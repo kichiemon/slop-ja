@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>slop-ja — 日本語の「AIっぽさ」を、その場で採点する</title>
+<meta name="description" content="貼るだけで、日本語の文章に潜む AI っぽい言い回しを指摘し、0〜100 で採点します。規則ベース・オフライン・ブラウザだけで完結。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@800&family=Noto+Sans+JP:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-level="clean">
+<header class="masthead">
+  <div class="brand">slop<span>—</span>ja</div>
+  <nav>
+    <a href="https://github.com/kichiemon/slop-ja">GitHub</a>
+    <a href="https://www.npmjs.com/package/slop-ja">npm</a>
+  </nav>
+</header>
+
+<main>
+  <section class="intro">
+    <h1>その文章、AIっぽい？</h1>
+    <p class="lede">貼るだけで採点。指摘はすべて規則で出しているので、同じ文には同じ結果が出ます。</p>
+  </section>
+
+  <section class="workbench" aria-label="採点">
+    <div class="col-main">
+      <label class="sr-only" for="input">文章</label>
+      <textarea id="input" spellcheck="false" placeholder="ここに日本語の文章を貼り付けてください。">現代社会において、テクノロジーの進化は私たちの生活に大きな変化をもたらしています。特にAIの登場により、業務の効率化が著しく進む一方で、新たな課題も浮き彫りになっています。重要なのは、技術を正しく理解し、適切に活用することではないでしょうか。本記事では、AIがビジネスに与える影響について、多角的な視点から解説していきます。</textarea>
+      <div class="editor-foot">
+        <span class="hint">入力に合わせて自動で更新</span>
+        <button type="button" id="sample" class="linkish">例文を入れる</button>
+      </div>
+
+      <h2>指摘箇所</h2>
+      <div id="marked" class="marked"></div>
+    </div>
+
+    <aside class="col-side">
+      <div class="verdict" aria-live="polite">
+        <div class="score-row">
+          <span id="score" class="score">0</span>
+          <span class="max">/ 100</span>
+        </div>
+        <div class="bar-track"><div id="bar" class="bar"></div></div>
+        <div id="level" class="level">自然</div>
+      </div>
+
+      <h2>指摘一覧 <span id="count" class="count"></span></h2>
+      <ol id="hits" class="hits"></ol>
+    </aside>
+  </section>
+
+  <section class="cli">
+    <h2>コマンドラインから</h2>
+    <pre><code>npx slop-ja check draft.md</code></pre>
+    <p class="note">規則は <span id="rulecount"></span>。外部送信もモデル呼び出しもありません。</p>
+  </section>
+</main>
+
+<footer>
+  <a href="https://github.com/kichiemon/slop-ja">MIT License</a>
+  <span>誰が書いたかは判定しません。言い回しの癖だけを見ます。</span>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { analyze, findHits, maskText } from "../src/detect.ts";
+
+const ai = (n: number) => readFileSync(new URL(`./fixtures/ai${n}.txt`, import.meta.url), "utf8");
+const human = (n: number) => readFileSync(new URL(`./fixtures/human${n}.txt`, import.meta.url), "utf8");
+
+test("flags the classic opening and closing phrases", () => {
+  const r = analyze("重要なのは、一貫した体験を提供することではないでしょうか。いかがでしたか。");
+  const ids = r.hits.map((h) => h.ruleId);
+  assert.ok(ids.includes("juuyounanowa"));
+  assert.ok(ids.includes("dewa-naideshouka"));
+  assert.ok(ids.includes("ikagadeshita"));
+  assert.ok(r.score >= 35, `score was ${r.score}`);
+});
+
+test("clean sentences score low", () => {
+  const t = "東京駅は1914年に開業した。丸の内口の駅舎は辰野金吾が設計した。";
+  const r = analyze(t);
+  assert.equal(r.score, 0);
+  assert.equal(r.hits.length, 0);
+});
+
+test("AI-style paragraphs outscore human-style paragraphs", () => {
+  const aiScores = [1, 2, 3, 4, 5, 6].map((n) => analyze(ai(n)).score);
+  const humanScores = [1, 2, 3].map((n) => analyze(human(n)).score);
+  const aiMean = aiScores.reduce((a, b) => a + b, 0) / aiScores.length;
+  const humanMean = humanScores.reduce((a, b) => a + b, 0) / humanScores.length;
+  assert.ok(aiMean > 30, `ai mean ${aiMean}`);
+  assert.ok(humanMean < 15, `human mean ${humanMean}`);
+  assert.ok(Math.min(...aiScores) > Math.max(...humanScores), `${aiScores} vs ${humanScores}`);
+});
+
+test("code blocks and URLs are ignored", () => {
+  const text = "```\n重要なのは、〜という点が挙げられます。いかがでしたか。\n```\n詳細は https://example.com/dewa-naideshouka を見てください。";
+  const r = analyze(text);
+  assert.equal(r.hits.length, 0);
+});
+
+test("hits carry a usable line and column", () => {
+  const text = "一行目です。\n二行目に重要なのは があります。";
+  const hits = findHits(text);
+  const h = hits.find((x) => x.ruleId === "juuyounanowa");
+  assert.ok(h);
+  assert.equal(h.line, 2);
+  assert.equal(h.col, 5);
+});
+
+test("--ignore drops a rule", () => {
+  const text = "重要なのは、品質です。";
+  assert.ok(analyze(text).hits.some((h) => h.ruleId === "juuyounanowa"));
+  assert.ok(!analyze(text, { ignore: ["juuyounanowa"] }).hits.some((h) => h.ruleId === "juuyounanowa"));
+});
+
+test("repeated hits of one rule give diminishing returns", () => {
+  const once = analyze("重要なのは、品質です。");
+  const many = analyze("重要なのは、品質です。重要なのは、品質です。重要なのは、品質です。重要なのは、品質です。");
+  assert.ok(many.score > once.score);
+  assert.ok(many.score < 95, `wall of one phrase should not max out: ${many.score}`);
+});
+
+test("maskText keeps length so offsets stay valid", () => {
+  const t = "a `code 重要なのは` b";
+  assert.equal(maskText(t).length, t.length);
+});
+
+test("empty input is zero, not NaN", () => {
+  const r = analyze("");
+  assert.equal(r.score, 0);
+  assert.equal(r.level, "clean");
+});

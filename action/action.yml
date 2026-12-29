@@ -1,0 +1,41 @@
+name: "slop-ja"
+description: "日本語の文章に潜む AI っぽい言い回しを採点し、指摘をチェック出力に表示する"
+author: kichiemon
+inputs:
+  files:
+    description: "チェックするファイル（glob、スペース区切りで複数可）"
+    required: false
+    default: "**/*.md"
+  min:
+    description: "この点数を下回ったら失敗にする（0 で無効）"
+    required: false
+    default: "0"
+  min-weight:
+    description: "これ未満の重みの指摘は無視する（1〜3）"
+    required: false
+    default: "1"
+  ignore:
+    description: "無視する規則 ID のカンマ区切り"
+    required: false
+    default: ""
+runs:
+  using: "composite"
+  steps:
+    - name: Run slop-ja
+      shell: bash
+      env:
+        SLOP_FILES: ${{ inputs.files }}
+        SLOP_MIN: ${{ inputs.min }}
+        SLOP_MIN_WEIGHT: ${{ inputs.min-weight }}
+        SLOP_IGNORE: ${{ inputs.ignore }}
+      run: |
+        set -euo pipefail
+        files=$(ls -1 $SLOP_FILES 2>/dev/null || true)
+        if [ -z "$files" ]; then
+          echo "slop-ja: 対象ファイルがありません: $SLOP_FILES"
+          exit 0
+        fi
+        args=(--min-weight "$SLOP_MIN_WEIGHT")
+        if [ -n "$SLOP_IGNORE" ]; then args+=(--ignore "$SLOP_IGNORE"); fi
+        if [ "$SLOP_MIN" != "0" ]; then args+=(--min "$SLOP_MIN"); fi
+        npx -y slop-ja@latest check "${args[@]}" $files
