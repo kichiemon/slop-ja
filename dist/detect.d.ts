@@ -14,6 +14,25 @@ export interface Hit {
     advice: string;
 }
 export type Level = "clean" | "mild" | "sloppy" | "slop";
+export interface Sentence {
+    /** index of the first character in the original text */
+    index: number;
+    text: string;
+    /** 0..100, phrase hits only */
+    score: number;
+    hits: number;
+}
+export interface Structure {
+    sentences: number;
+    /** coefficient of variation of sentence length (lower = more uniform) */
+    lengthCv: number;
+    /** share of sentences that open with a connective */
+    connectiveRatio: number;
+    /** share of adjacent sentences that end with the same 2 characters */
+    endingRepeat: number;
+    /** points these three signals add to the score */
+    points: number;
+}
 export interface Report {
     score: number;
     level: Level;
@@ -22,6 +41,11 @@ export interface Report {
     density: number;
     hits: Hit[];
     byCategory: Record<Category, number>;
+    /** per-sentence breakdown, in document order */
+    sentences: Sentence[];
+    structure: Structure;
+    /** weighted points per rule id, to show what moved the score */
+    attribution: Record<string, number>;
 }
 export interface AnalyzeOptions {
     /** minimum weight to include a hit (default 1) */
@@ -40,11 +64,18 @@ export declare function maskText(text: string): string;
  * Overlapping matches: the heavier rule wins, the rest are dropped.
  */
 export declare function findHits(text: string, opts?: AnalyzeOptions): Hit[];
-/** Count characters that are not whitespace. Code and URLs still count. */
+/** Count characters that are not whitespace. */
 export declare function visibleLength(text: string): number;
+/** Split on sentence punctuation; keep the delimiter with its sentence. */
+export declare function splitSentences(text: string): {
+    index: number;
+    text: string;
+}[];
 /**
- * Score 0..100. Calibration: one weight-2 hit per 100 characters ≈ 45.
- * Formula is linear in density, capped, with diminishing returns from
- * repeated hits of the same rule so a wall of one phrase cannot max it out.
+ * Score 0..100.
+ * Phrase hits give the bulk of the points. On top of that, three rhythm signals
+ * add up to 3 points: uniform sentence length, connective openings, repeated
+ * endings. These catch "everything reads the same" prose that no single phrase
+ * reveals. Calibration: one weight-2 hit per 100 characters ≈ 45.
  */
 export declare function analyze(text: string, opts?: AnalyzeOptions): Report;
