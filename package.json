@@ -22,7 +22,8 @@
     "test": "tsx --test test/*.test.ts",
     "dev": "tsx src/cli.ts",
     "web": "esbuild web/app.ts --bundle --format=iife --minify --outfile=web/app.js",
-    "prepublishOnly": "npm run build && npm test"
+    "prepublishOnly": "npm run build && npm test",
+    "prepare": "npm run build"
   },
   "keywords": [
     "japanese",
