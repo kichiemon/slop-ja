@@ -8,13 +8,13 @@
     "slop-ja": {
       "n_ai": 22,
       "n_human": 40,
-      "auc": 0.896,
+      "auc": 0.824,
       "auc_ci95": [
-        0.792,
-        0.983
+        0.697,
+        0.932
       ],
-      "mean_ai": 8.82,
-      "mean_human": 1.48
+      "mean_ai": 22.55,
+      "mean_human": 6.72
     },
     "slop-check": {
       "n_ai": 22,
@@ -54,23 +54,23 @@
     "n_ai": 225,
     "n_human": 1294,
     "threshold": 15,
-    "tp": 11,
-    "fp": 9,
-    "fn": 214,
-    "precision": 0.55,
-    "recall": 0.049,
-    "f1": 0.09,
+    "tp": 22,
+    "fp": 61,
+    "fn": 203,
+    "precision": 0.265,
+    "recall": 0.098,
+    "f1": 0.143,
     "f1_ci95": [
-      0.041,
-      0.141
+      0.088,
+      0.193
     ],
-    "auc": 0.623,
+    "auc": 0.526,
     "auc_ci95": [
-      0.594,
-      0.652
+      0.506,
+      0.546
     ],
     "best_threshold": 1,
-    "best_f1": 0.375
+    "best_f1": 0.143
   },
   "provenance": {
     "human": "ja.wikipedia random articles (CC BY-SA 4.0), 40 docs",

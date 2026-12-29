@@ -1,0 +1,24 @@
+{
+  "n": {
+    "ai": 22,
+    "wiki": 40,
+    "polite": 12
+  },
+  "mean_score": {
+    "ai": 22.545,
+    "wiki": 6.725,
+    "polite": 5.75
+  },
+  "auc_ai_vs_wiki": 0.824,
+  "auc_ai_vs_polite": 0.841,
+  "sentence_ending_run_doc_rate": {
+    "ai": 0.866,
+    "wiki": 0.234,
+    "polite": 0.425
+  },
+  "docs_over_15": {
+    "ai": "17/22",
+    "wiki": "5/40",
+    "polite": "0/12"
+  }
+}

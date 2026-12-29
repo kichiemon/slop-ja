@@ -108,13 +108,13 @@ npx github:kichiemon/slop-ja check draft.md --feedback > feedback.txt
 
 | ツール | 文書 AUC | 95% CI |
 | --- | --- | --- |
-| slop-ja | 0.896 | 0.792–0.983 |
+| slop-ja | 0.824 | 0.697–0.932 |
 | slop-check | 0.712 | 0.562–0.852 |
 | nihongo-slopless | 0.059 | 0.014–0.118 |
 | yomiyasu-lint | 0.485 | 0.376–0.605 |
 
-文単位（slop-ja）は AUC 0.623、閾値 15 で F1 0.090、最良閾値で F1 0.375。文書の文体差は分けられるが、1 文の判定は弱い。
-文に文書スコアを文脈として混ぜると（α=0）文単位 AUC は 0.894 まで戻る（`benchmark/context_eval.py`）。
+文単位（slop-ja）は AUC 0.526、閾値 15 で F1 0.143、最良閾値（1）でも F1 0.143。文書の文体差は分けられるが、1 文の判定は弱い。
+文に文書スコアを文脈として混ぜると（α=0）文単位 AUC は 0.829 まで戻る（`benchmark/context_eval.py`）。
 
 開発用セット（小さい・同一題材寄り）での数字:
 

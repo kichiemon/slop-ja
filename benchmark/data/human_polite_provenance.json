@@ -1,0 +1,15 @@
+{
+  "source": "https://github.com/vuejs-translations/docs-ja",
+  "path": "src/guide/**/*.md",
+  "license": "MIT (docs-ja repo; see upstream for site content licenses)",
+  "retrieved": "2026-12-29",
+  "purpose": "人工（です・ます体）の偽陽性チェック用。評価には使い、学習はしない。",
+  "files": [
+    "src_guide_best-practices_accessibility.md",
+    "src_guide_best-practices_performance.md",
+    "src_guide_best-practices_production-deployment.md",
+    "src_guide_best-practices_security.md",
+    "src_guide_built-ins_keep-alive.md"
+  ],
+  "note": "本ファイルは取得した 12 本のうち代表 5 本だけを列挙している。実ディレクトリは 12 本。"
+}

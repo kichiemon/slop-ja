@@ -87,8 +87,6 @@ export function findHits(text, opts = {}) {
             });
         }
     }
-    // Programmatic checks (no span-hungry regexes so they never swallow other hits).
-    candidates.push(...findVerbRun(masked, text, newlines));
     candidates.sort((a, b) => b.weight - a.weight || a.index - b.index || b.length - a.length);
     const kept = [];
     for (const c of candidates) {
@@ -99,46 +97,6 @@ export function findHits(text, opts = {}) {
     }
     kept.sort((a, b) => a.index - b.index);
     return kept;
-}
-/**
- * Three or more sentences in a row ending with the same 「です／ます」 tail.
- * Emits one lightweight hit on the third sentence end; the span stays short.
- */
-function findVerbRun(masked, text, newlines) {
-    const hits = [];
-    const sentenceEnd = /(?:です|ます|でした|ました)[。]/gu;
-    const ends = [];
-    let m;
-    while ((m = sentenceEnd.exec(masked)) !== null) {
-        if (m[0].length === 0) {
-            sentenceEnd.lastIndex++;
-            continue;
-        }
-        ends.push(m);
-    }
-    for (let i = 2; i < ends.length; i++) {
-        const before = ends[i - 2].index + ends[i - 2][0].length;
-        // only count when the three sentences sit in the same paragraph (no blank line)
-        if (/\n\s*\n/.test(masked.slice(before, ends[i - 1].index)))
-            continue;
-        const shortEnough = ends[i].index - ends[i - 2].index < 160;
-        if (!shortEnough)
-            continue;
-        const { line, col } = lineColAt(newlines, ends[i].index);
-        hits.push({
-            ruleId: "desu-run",
-            label: "「です／ます」文末が3文続く",
-            category: "structure",
-            line,
-            col,
-            index: ends[i].index,
-            length: ends[i][0].length,
-            text: text.slice(ends[i].index, ends[i].index + ends[i][0].length),
-            weight: 1,
-            advice: "文末のリズムを散らす。",
-        });
-    }
-    return hits;
 }
 /** Count characters that are not whitespace. */
 export function visibleLength(text) {
@@ -172,15 +130,17 @@ function pointsOfHits(hits) {
     let points = 0;
     for (const h of hits) {
         const n = (seen[h.ruleId] = (seen[h.ruleId] ?? 0) + 1);
-        points += n <= 2 ? h.weight : h.weight * 0.3;
+        if (n <= 2)
+            points += h.weight; // 3rd+ occurrence of the same rule adds nothing
     }
     return points;
 }
 function scoreOf(points, chars) {
     if (chars === 0)
         return 0;
-    // Short snippets are damped so a single phrase cannot max out a one-liner.
-    return Math.min(100, Math.round((points / Math.max(chars, 120)) * 100 * 13));
+    // Short snippets are damped (350-char floor) so one phrase repeated in a
+    // one-liner cannot max out the scale.
+    return Math.min(100, Math.round((points / Math.max(chars, 350)) * 100 * 60));
 }
 /**
  * Score 0..100.
@@ -198,7 +158,7 @@ export function analyze(text, opts = {}) {
     let phrasePoints = 0;
     for (const h of hits) {
         const n = (seen[h.ruleId] = (seen[h.ruleId] ?? 0) + 1);
-        const w = n <= 2 ? h.weight : h.weight * 0.3;
+        const w = n <= 2 ? h.weight : 0;
         phrasePoints += w;
         byCategory[h.category] += w;
         attribution[h.ruleId] = (attribution[h.ruleId] ?? 0) + w;
