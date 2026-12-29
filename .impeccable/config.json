@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "web/index.html"
+        ],
+        "createdAt": "2026-12-29T09:54:34.520Z",
+        "reason": "紙面は生成り一色ではなく、朱と墨の2色刷り（朱墨）を再現する意図的な配色。背景は CSS で紙の質感（ノイズ）を重ねており、既定のクリーム地とは別物として選んでいる。"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "docs/og.html"
+        ],
+        "createdAt": "2026-12-29T09:54:34.535Z",
+        "reason": "OGP画像も同じ朱墨2色刷りの紙面。web と同じ地色・同系の意匠で揃えている。"
+      }
+    ]
+  }
+}
