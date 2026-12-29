@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "このベンチマークとツールを引用する場合は、下記を参照してください。"
+title: "slop-ja: a deterministic linter for Japanese AI-ish phrasing, with a benchmark of Japanese slop detectors"
+type: software
+authors:
+  - family-names: kichiemon
+    given-names: ""
+version: 0.1.0
+date-released: 2026-12-29
+license: MIT
+repository-code: https://github.com/kichiemon/slop-ja
+abstract: >-
+  日本語の文章に現れる AI っぽい言い回しを、モデルを呼ばずに規則で検出・採点する CLI / Web / GitHub Action。
+  日本語版 Wikipedia 40 記事とモデル生成 22 文書による比較評価（PAPER.md）を同梱する。
+keywords:
+  - japanese
+  - ai-slop
+  - linter
+  - benchmark
+  - text-quality

@@ -1,0 +1,79 @@
+{
+  "documents": {
+    "n": 62,
+    "human": 40,
+    "ai": 22
+  },
+  "tools": {
+    "slop-ja": {
+      "n_ai": 22,
+      "n_human": 40,
+      "auc": 0.896,
+      "auc_ci95": [
+        0.792,
+        0.983
+      ],
+      "mean_ai": 8.82,
+      "mean_human": 1.48
+    },
+    "slop-check": {
+      "n_ai": 22,
+      "n_human": 40,
+      "auc": 0.712,
+      "auc_ci95": [
+        0.562,
+        0.852
+      ],
+      "mean_ai": 5.06,
+      "mean_human": 0.46
+    },
+    "nihongo-slopless": {
+      "n_ai": 22,
+      "n_human": 40,
+      "auc": 0.059,
+      "auc_ci95": [
+        0.014,
+        0.118
+      ],
+      "mean_ai": 1.45,
+      "mean_human": 9.32
+    },
+    "yomiyasu-lint": {
+      "n_ai": 22,
+      "n_human": 40,
+      "auc": 0.485,
+      "auc_ci95": [
+        0.376,
+        0.605
+      ],
+      "mean_ai": 0.32,
+      "mean_human": 0.5
+    }
+  },
+  "sentences_slop_ja": {
+    "n_ai": 225,
+    "n_human": 1294,
+    "threshold": 15,
+    "tp": 11,
+    "fp": 9,
+    "fn": 214,
+    "precision": 0.55,
+    "recall": 0.049,
+    "f1": 0.09,
+    "f1_ci95": [
+      0.041,
+      0.141
+    ],
+    "auc": 0.623,
+    "auc_ci95": [
+      0.594,
+      0.652
+    ],
+    "best_threshold": 1,
+    "best_f1": 0.375
+  },
+  "provenance": {
+    "human": "ja.wikipedia random articles (CC BY-SA 4.0), 40 docs",
+    "ai": "Gemini (agy) x12, Codex x10, 400-600 chars, 12 topics"
+  }
+}
