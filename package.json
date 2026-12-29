@@ -1,6 +1,6 @@
 {
   "name": "slop-ja",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "日本語の「AIっぽさ」をその場で採点する静的リンター。Pattern-based, deterministic, offline.",
   "license": "MIT",
   "type": "module",

@@ -96,6 +96,22 @@ npx github:kichiemon/slop-ja check draft.md --feedback > feedback.txt
 
 出力をそのまま AI エージェントのプロンプトに貼り、書き直させ、もう一度 `check` にかけて点数が下がったかを確かめる、という往復ができます。指摘は「行:桁・該当語・ルール名・直す方向」の形で、置換文字列ではないので、AI は文脈に合わせて書き直せます。
 
+## ループで直す（`loop`）
+
+指摘 → 書き直し → 再採点 を回して、点数が下がるかを確かめます。書き直しは外部の AI CLI に任せます（既定 `agy -p`）。元のファイルは書き換えず、結果は `<file>.slopfix.md` に出します。
+
+```bash
+npx github:kichiemon/slop-ja loop draft.md
+npx github:kichiemon/slop-ja loop draft.md --rewriter "codex exec" --rounds 2 --target 15
+npx github:kichiemon/slop-ja loop draft.md --in-place
+```
+
+オプションは `--rewriter <cmd>`（プロンプトは引数1つで渡す）・`--rounds`（既定3）・`--target`（既定15）・`--out`・`--in-place`。使えるオプションは `--help` に出ます。
+
+安全弁: 書き直しの結果が元の 0.5〜2.5 倍の長さでなければ採用しない／点数が下がらなければ採用しない／改善しなかったら書き出さない。内容の正しさは機械では見ていないので、書き出しは必ず人が読んでから使います。
+
+実測（`benchmark/data/ai` の 5 本、既定の `agy -p`、1 往復）: 16→4、40→6、3→3、15→4、5→5。別の見本では 100→11。
+
 ## 計測結果（このリポジトリで実測）
 
 公開ベンチマーク（日本語版 Wikipedia 40 記事 vs モデル 22 文書）での比較。詳細と方法は [PAPER.md](PAPER.md)、生データは `benchmark/results.json`。

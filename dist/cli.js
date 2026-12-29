@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 import { readFileSync } from "node:fs";
 import { analyze, LEVEL_LABELS } from "./detect.js";
+import { feedbackText } from "./feedback.js";
+import { runLoop } from "./loop.js";
 const HELP = `slop-ja — 日本語の「AIっぽさ」をその場で採点する
 
 使い方:
   slop-ja check [file ...]      ファイル（省略時は標準入力）を採点
   slop-ja check -               標準入力を採点
+  slop-ja loop <file>           指摘 → 書き直し → 再採点 を繰り返す（別ファイルに書き出し）
 
 オプション:
   --json            結果を JSON で出力
@@ -39,7 +42,7 @@ function parseArgs(argv) {
             process.exit(0);
         }
         else if (a === "-v" || a === "--version") {
-            process.stdout.write("0.1.0\n");
+            process.stdout.write("0.2.0\n");
             process.exit(0);
         }
         else if (a === "--json")
@@ -103,28 +106,11 @@ function render(report, name, color) {
     }
     return lines.join("\n");
 }
-function feedbackText(report) {
-    const slop = report.hits.filter((h) => h.tier === "slop");
-    const head = `あなたは日本語の文章を直す編集者です。次の文章は slop-ja で「中身を増やさない定型の言い回し（slop）」を指摘されました（${report.score} / 100、${LEVEL_LABELS[report.level]}）。`;
-    const rule = "意味・事実・数字・否定の向きを変えずに、下の指摘だけを直してください。指摘のない文は書き換えないでください。";
-    if (slop.length === 0)
-        return `${head}\n${rule}\n\n指摘はありません。`;
-    const lines = slop.map((h) => `- ${h.line}:${h.col} 「${h.text}」 ${h.label} → ${h.advice}`);
-    return [
-        head,
-        rule,
-        "",
-        "## 指摘",
-        ...lines,
-        "",
-        "## 直すときの原則",
-        "- advice は方向のヒントであり、そのまま置換してよい文面ではない",
-        "- 1 文に複数の指摘があるときは、まとめて自然に書き直す",
-        "- 書き直したら slop-ja で再採点し、点数が下がったかを確かめる",
-    ].join("\n");
-}
 function main() {
-    const o = parseArgs(process.argv.slice(2));
+    const argv = process.argv.slice(2);
+    if (argv[0] === "loop")
+        process.exit(runLoop(argv.slice(1)));
+    const o = parseArgs(argv);
     const inputs = o.files.length ? o.files : ["-"];
     let exit = 0;
     const results = [];
