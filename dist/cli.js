@@ -3,12 +3,15 @@ import { readFileSync } from "node:fs";
 import { analyze, LEVEL_LABELS } from "./detect.js";
 import { feedbackText } from "./feedback.js";
 import { runLoop } from "./loop.js";
+import { fixText } from "./fix.js";
+import { writeFileSync } from "node:fs";
 const HELP = `slop-ja — 日本語の「AIっぽさ」をその場で採点する
 
 使い方:
   slop-ja check [file ...]      ファイル（省略時は標準入力）を採点
   slop-ja check -               標準入力を採点
   slop-ja loop <file>           指摘 → 書き直し → 再採点 を繰り返す（別ファイルに書き出し）
+  slop-ja fix <file>            安全に消せる slop だけを機械的に直す（既定 <file>.slopfix.md）
 
 オプション:
   --json            結果を JSON で出力
@@ -42,7 +45,7 @@ function parseArgs(argv) {
             process.exit(0);
         }
         else if (a === "-v" || a === "--version") {
-            process.stdout.write("0.2.0\n");
+            process.stdout.write("0.3.0\n");
             process.exit(0);
         }
         else if (a === "--json")
@@ -106,10 +109,61 @@ function render(report, name, color) {
     }
     return lines.join("\n");
 }
+function runFix(argv) {
+    let file = null;
+    let out = null;
+    let inPlace = false;
+    for (let i = 0; i < argv.length; i++) {
+        const a = argv[i];
+        if (a === "--out")
+            out = argv[++i] ?? null;
+        else if (a === "--in-place")
+            inPlace = true;
+        else if (a === "-h" || a === "--help") {
+            process.stdout.write("使い方: slop-ja fix <file> [--out <path>] [--in-place]\n");
+            return 0;
+        }
+        else if (a.startsWith("-")) {
+            process.stderr.write(`不明なオプション: ${a}\n`);
+            return 2;
+        }
+        else
+            file = a;
+    }
+    if (!file) {
+        process.stderr.write("file を指定してください。\n");
+        return 2;
+    }
+    let text;
+    try {
+        text = readFileSync(file, "utf8");
+    }
+    catch (err) {
+        process.stderr.write(`読み込めません: ${file} (${err.message})\n`);
+        return 2;
+    }
+    const before = analyze(text);
+    const { text: fixed, applied } = fixText(text, before.hits);
+    const after = analyze(fixed);
+    process.stdout.write(`${file}  ${before.score} → ${after.score} / 100  (${applied.length} 件を修正)\n`);
+    for (const a of applied) {
+        process.stdout.write(`  ${a.ruleId}: 「${a.from}」→「${a.to}」\n`);
+    }
+    if (applied.length === 0) {
+        process.stdout.write("直せる箇所はありませんでした。\n");
+        return 0;
+    }
+    const dest = inPlace ? file : (out ?? `${file}.slopfix.md`);
+    writeFileSync(dest, fixed);
+    process.stdout.write(`書き出し: ${dest}\n`);
+    return after.score < 15 ? 0 : 1;
+}
 function main() {
     const argv = process.argv.slice(2);
     if (argv[0] === "loop")
         process.exit(runLoop(argv.slice(1)));
+    if (argv[0] === "fix")
+        process.exit(runFix(argv.slice(1)));
     const o = parseArgs(argv);
     const inputs = o.files.length ? o.files : ["-"];
     let exit = 0;

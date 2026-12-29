@@ -88,3 +88,31 @@ test("slop-tier phrases keep driving the score", () => {
   assert.ok(slop.length >= 3);
   assert.ok(r.score >= 35, `slop prose should score high, got ${r.score}`);
 });
+
+test("fixText removes safe slop phrases and cleans punctuation", async () => {
+  const { fixText } = await import("../src/fix.js");
+  const input = "現代社会において、重要なのは、技術を正しく使うことではないでしょうか。本記事では解説していきます。";
+  const before = analyze(input);
+  const fixed = fixText(input, before.hits);
+  assert.ok(fixed.applied.length >= 4);
+  assert.ok(!fixed.text.includes("現代社会において"));
+  assert.ok(!fixed.text.includes("本記事では"));
+  assert.ok(!fixed.text.includes("ではないでしょうか"));
+  assert.ok(!fixed.text.includes("、。"));
+  assert.ok(analyze(fixed.text).score < before.score);
+});
+
+test("fixText leaves style-tier wording alone", async () => {
+  const { fixText } = await import("../src/fix.js");
+  const input = "設定画面において、項目を選択することができます。";
+  const fixed = fixText(input, analyze(input).hits);
+  assert.equal(fixed.applied.length, 0);
+});
+
+test("fixText output is identity on already-clean text", async () => {
+  const { fixText } = await import("../src/fix.js");
+  const input = "昨日の障害は在庫テーブルの索引が消えていたのが原因だった。";
+  const fixed = fixText(input, analyze(input).hits);
+  assert.equal(fixed.applied.length, 0);
+  assert.equal(fixed.text.trim(), input.trim());
+});
