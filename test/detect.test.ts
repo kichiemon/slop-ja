@@ -116,3 +116,21 @@ test("fixText output is identity on already-clean text", async () => {
   assert.equal(fixed.applied.length, 0);
   assert.equal(fixed.text.trim(), input.trim());
 });
+
+test("specificity counts numbers, dates, quotes and latin words", async () => {
+  const { analyze } = await import("../src/index.js");
+  const concrete = "2026年12月29日、在庫テーブルの索引を張り直した。処理時間は40分から6分に減った。";
+  const abstract = "重要なのは、技術を正しく理解し、適切に活用することではないでしょうか。";
+  assert.equal(analyze(concrete).specificity.level, "concrete");
+  assert.equal(analyze(abstract).specificity.level, "abstract");
+});
+
+test("feedback includes rhythm and specificity observations", async () => {
+  const { analyze } = await import("../src/index.js");
+  const { feedbackText } = await import("../src/feedback.js");
+  const long = "重要なのは、品質ではないでしょうか。".repeat(12);
+  const fb = feedbackText(analyze(long));
+  assert.ok(fb.includes("リズムと具体性"));
+  assert.ok(fb.includes("具体"));
+  assert.ok(fb.includes("作り出さない"));
+});

@@ -46,6 +46,17 @@ function render() {
   barEl.style.width = `${r.score}%`;
   countEl.textContent = `${r.hits.length} 件`;
 
+  const obsEl = document.getElementById("obs");
+  if (obsEl) {
+    const bits: string[] = [];
+    if (r.structure.sentences >= 4) bits.push(`文長 CV ${r.structure.lengthCv}`);
+    if (r.chars >= 200) {
+      const lab = r.specificity.level === "concrete" ? "具体的" : r.specificity.level === "mixed" ? "ふつう" : "抽象的";
+      bits.push(`具体 ${r.specificity.per100} 個/100字（${lab}）`);
+    }
+    obsEl.textContent = bits.join(" ・ ");
+  }
+
   out.innerHTML = markedHtml(text, r);
 
   hitsEl.innerHTML = "";

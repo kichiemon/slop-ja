@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { readFileSync } from "node:fs";
 import { analyze, LEVEL_LABELS, type Report } from "./detect.js";
-import { feedbackText } from "./feedback.js";
+import { feedbackText, observations } from "./feedback.js";
 import { runLoop } from "./loop.js";
 import { fixText } from "./fix.js";
 import { writeFileSync } from "node:fs";
@@ -60,7 +60,7 @@ function parseArgs(argv: string[]): Opts {
       process.stdout.write(HELP);
       process.exit(0);
     } else if (a === "-v" || a === "--version") {
-      process.stdout.write("0.3.0\n");
+      process.stdout.write("0.4.0\n");
       process.exit(0);
     } else if (a === "--json") o.json = true;
     else if (a === "--score-only") o.scoreOnly = true;
@@ -115,6 +115,11 @@ function render(report: Report, name: string, color: boolean): string {
     for (const h of style) {
       lines.push(c(`  ${h.line}:${h.col}  ${h.label}  「${h.text}」`, 90, color));
     }
+  }
+  const obs = observations(report);
+  if (obs.length) {
+    lines.push("", c("  観察（点数に含めない）", 90, color));
+    for (const o of obs) lines.push(c("  " + o.replace(/^- /, ""), 90, color));
   }
   return lines.join("\n");
 }

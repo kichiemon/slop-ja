@@ -329,3 +329,5 @@ footer {
 .style-hits li { opacity: 0.78; }
 .style-hits .label { font-weight: 400; color: var(--ink-soft); }
 .style-hits .advice { display: none; }
+
+.obs { margin: 8px 0 0; font-size: 12.5px; line-height: 1.7; color: var(--mute); }

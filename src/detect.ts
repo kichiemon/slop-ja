@@ -51,8 +51,20 @@ export interface Report {
   /** per-sentence breakdown, in document order */
   sentences: Sentence[];
   structure: Structure;
+  /** 具体性: 数字・日付・引用・英字語（固有名詞・コード）の密度。点数には入れない */
+  specificity: Specificity;
   /** weighted points per rule id, to show what moved the score */
   attribution: Record<string, number>;
+}
+
+export interface Specificity {
+  /** 具体マーカーの数 */
+  markers: number;
+  /** 100 字あたり */
+  per100: number;
+  level: "concrete" | "mixed" | "abstract";
+  /** 主要な内訳 */
+  parts: { numbers: number; dates: number; quoted: number; latin: number };
 }
 
 export interface AnalyzeOptions {
@@ -165,6 +177,23 @@ export function findHits(text: string, opts: AnalyzeOptions = {}): Hit[] {
   }
   kept.sort((a, b) => a.index - b.index);
   return kept;
+}
+
+/** 具体性の道具: 数字・日付・引用・英字語（コード含む）。 */
+export function countConcrete(text: string): Specificity["parts"] {
+  const numbers = (text.match(/[0-9０-９]+(?:[.,][0-9]+)?/g) ?? []).length;
+  const dates = (text.match(/[0-9０-９]+\s*(?:年|月|日|時|分|秒|回|個|人|円|%|％)/g) ?? []).length;
+  const quoted = (text.match(/「[^」]{1,20}」/g) ?? []).length;
+  const latin = (text.match(/\b[A-Z][A-Za-z0-9.+-]{1,}\b|`[^`]+`/g) ?? []).length;
+  return { numbers, dates, quoted, latin };
+}
+
+export function specificityOf(text: string, chars: number): Specificity {
+  const parts = countConcrete(text);
+  const markers = parts.numbers + parts.dates + parts.quoted + parts.latin;
+  const per100 = chars > 0 ? Math.round((markers / chars) * 100 * 100) / 100 : 0;
+  const level = per100 >= 2 ? "concrete" : per100 >= 0.8 ? "mixed" : "abstract";
+  return { markers, per100, level, parts };
 }
 
 /** Count characters that are not whitespace. */
@@ -295,6 +324,7 @@ export function analyze(text: string, opts: AnalyzeOptions = {}): Report {
       endingRepeat: Math.round(endingRepeat * 1000) / 1000,
       points: Math.round(structPoints * 100) / 100,
     },
+    specificity: specificityOf(text, chars),
     attribution,
   };
 }

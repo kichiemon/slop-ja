@@ -99,6 +99,21 @@ export function findHits(text, opts = {}) {
     kept.sort((a, b) => a.index - b.index);
     return kept;
 }
+/** 具体性の道具: 数字・日付・引用・英字語（コード含む）。 */
+export function countConcrete(text) {
+    const numbers = (text.match(/[0-9０-９]+(?:[.,][0-9]+)?/g) ?? []).length;
+    const dates = (text.match(/[0-9０-９]+\s*(?:年|月|日|時|分|秒|回|個|人|円|%|％)/g) ?? []).length;
+    const quoted = (text.match(/「[^」]{1,20}」/g) ?? []).length;
+    const latin = (text.match(/\b[A-Z][A-Za-z0-9.+-]{1,}\b|`[^`]+`/g) ?? []).length;
+    return { numbers, dates, quoted, latin };
+}
+export function specificityOf(text, chars) {
+    const parts = countConcrete(text);
+    const markers = parts.numbers + parts.dates + parts.quoted + parts.latin;
+    const per100 = chars > 0 ? Math.round((markers / chars) * 100 * 100) / 100 : 0;
+    const level = per100 >= 2 ? "concrete" : per100 >= 0.8 ? "mixed" : "abstract";
+    return { markers, per100, level, parts };
+}
 /** Count characters that are not whitespace. */
 export function visibleLength(text) {
     let n = 0;
@@ -229,6 +244,7 @@ export function analyze(text, opts = {}) {
             endingRepeat: Math.round(endingRepeat * 1000) / 1000,
             points: Math.round(structPoints * 100) / 100,
         },
+        specificity: specificityOf(text, chars),
         attribution,
     };
 }

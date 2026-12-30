@@ -46,8 +46,24 @@ export interface Report {
     /** per-sentence breakdown, in document order */
     sentences: Sentence[];
     structure: Structure;
+    /** 具体性: 数字・日付・引用・英字語（固有名詞・コード）の密度。点数には入れない */
+    specificity: Specificity;
     /** weighted points per rule id, to show what moved the score */
     attribution: Record<string, number>;
+}
+export interface Specificity {
+    /** 具体マーカーの数 */
+    markers: number;
+    /** 100 字あたり */
+    per100: number;
+    level: "concrete" | "mixed" | "abstract";
+    /** 主要な内訳 */
+    parts: {
+        numbers: number;
+        dates: number;
+        quoted: number;
+        latin: number;
+    };
 }
 export interface AnalyzeOptions {
     /** minimum weight to include a hit (default 1) */
@@ -66,6 +82,9 @@ export declare function maskText(text: string): string;
  * Overlapping matches: the heavier rule wins, the rest are dropped.
  */
 export declare function findHits(text: string, opts?: AnalyzeOptions): Hit[];
+/** 具体性の道具: 数字・日付・引用・英字語（コード含む）。 */
+export declare function countConcrete(text: string): Specificity["parts"];
+export declare function specificityOf(text: string, chars: number): Specificity;
 /** Count characters that are not whitespace. */
 export declare function visibleLength(text: string): number;
 /** Split on sentence punctuation; keep the delimiter with its sentence. */
