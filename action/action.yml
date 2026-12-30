@@ -6,6 +6,10 @@ inputs:
     description: "チェックするファイル（glob、スペース区切りで複数可）"
     required: false
     default: "**/*.md"
+  max:
+    description: "この点数以上なら失敗にする（実行できているかの判定に使う。0 で無効）"
+    required: false
+    default: "0"
   min:
     description: "この点数を下回ったら失敗にする（0 で無効）"
     required: false
@@ -26,6 +30,7 @@ runs:
       env:
         SLOP_FILES: ${{ inputs.files }}
         SLOP_MIN: ${{ inputs.min }}
+        SLOP_MAX: ${{ inputs.max }}
         SLOP_MIN_WEIGHT: ${{ inputs.min-weight }}
         SLOP_IGNORE: ${{ inputs.ignore }}
       run: |
@@ -38,4 +43,5 @@ runs:
         args=(--min-weight "$SLOP_MIN_WEIGHT")
         if [ -n "$SLOP_IGNORE" ]; then args+=(--ignore "$SLOP_IGNORE"); fi
         if [ "$SLOP_MIN" != "0" ]; then args+=(--min "$SLOP_MIN"); fi
+        if [ "$SLOP_MAX" != "0" ]; then args+=(--max "$SLOP_MAX"); fi
         npx -y github:kichiemon/slop-ja check "${args[@]}" $files

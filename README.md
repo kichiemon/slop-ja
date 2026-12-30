@@ -126,6 +126,14 @@ npx github:kichiemon/slop-ja loop draft.md --in-place
 
 実測（`benchmark/data/ai` の 5 本、既定の `agy -p`、1 往復）: 16→4、40→6、3→3、15→4、5→5。別の見本では 100→11。
 
+## 結果の使い方（3 つ）
+
+1. **書いたら点数を見る**: `npx github:kichiemon/slop-ja check draft.md --max 15` → 15 以上なら終了コード 1。CI・git hook・エディタのタスクにそのまま置ける。
+2. **直す**: `fix`（機械的に消せる型）→ `loop`（残りを AI で直して再採点）→ 出力を人が読む。AI エージェントに渡すだけなら `check --feedback` の出力を貼る。
+3. **記録する**: `--json` を日付つきで残すと、同じ文書の点数推移を見られる（直す前 → `fix` 後 → `loop` 後）。
+
+GitHub Actions では `max` を指定して「点数が基準を超えたら落とす」ゲートにできる。
+
 ## 計測結果（このリポジトリで実測）
 
 公開ベンチマーク（日本語版 Wikipedia 40 記事 vs モデル 22 文書）での比較。詳細と方法は [PAPER.md](PAPER.md)、生データは `benchmark/results.json`。

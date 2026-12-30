@@ -17,6 +17,7 @@ const HELP = `slop-ja — 日本語の「AIっぽさ」をその場で採点す�
   --json            結果を JSON で出力
   --score-only      点数だけ出力
   --min <n>         点数が n 未満なら終了コード 1
+  --max <n>         点数が n 以上なら終了コード 1（基準として使う）
   --min-weight <n>  重み n 未満の指摘を無視（1〜3）
   --ignore <id>     ルールを無視（カンマ区切りで複数）
   --feedback        AI への修正指示（プロンプト）として出力
@@ -31,6 +32,7 @@ function parseArgs(argv) {
         json: false,
         scoreOnly: false,
         min: null,
+        max: null,
         minWeight: 1,
         ignore: [],
         feedback: false,
@@ -58,6 +60,8 @@ function parseArgs(argv) {
             o.color = false;
         else if (a === "--min")
             o.min = Number(args[++i]);
+        else if (a === "--max")
+            o.max = Number(args[++i]);
         else if (a === "--min-weight")
             o.minWeight = Number(args[++i]);
         else if (a === "--ignore")
@@ -180,6 +184,8 @@ function main() {
         const report = analyze(text, { minWeight: o.minWeight, ignore: o.ignore });
         results.push({ name: file === "-" ? "" : file, report });
         if (o.min !== null && report.score < o.min)
+            exit = 1;
+        if (o.max !== null && report.score >= o.max)
             exit = 1;
     }
     if (o.json) {
