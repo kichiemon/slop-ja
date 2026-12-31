@@ -1,8 +1,14 @@
 # slop-ja
 
-![slop-ja — その文章、AIっぽい？](docs/og.png)
+[![test](https://github.com/kichiemon/slop-ja/actions/workflows/ci.yml/badge.svg)](https://github.com/kichiemon/slop-ja/actions/workflows/ci.yml)
+[![release](https://img.shields.io/github/v/release/kichiemon/slop-ja)](https://github.com/kichiemon/slop-ja/releases)
+[![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-日本語の文章に潜む「AIっぽい言い回し」を、その場で指摘して採点する静的リンターです。
+**貼るだけ。日本語の「中身のない定型文」を 0〜100 で採点する。**
+
+![slop-ja — その文章、slop っぽい？](docs/og.png)
+
+日本語の文章に潜む「中身を増やさない定型の言い回し（slop）」を、その場で指摘して 0〜100 で採点する静的リンターです。
 モデルは呼びません。通信もしません。規則だけで判定するので、同じ文には必ず同じ結果が出ます。
 
 > A deterministic linter for Japanese "AI-ish" phrasing. No LLM calls, no network. Paste text, get a 0–100 score with line/column hits and rewrite hints.
@@ -28,18 +34,26 @@ pbpaste | npx github:kichiemon/slop-ja check -
 出力:
 
 ```text
-██████████████······   72 / 100  かなりAIっぽい
+draft.md  ████████████████████  100 / 100  かなり slop
 
-  1:5  〜において  「において」
-         → 「で」で足りる。
-  1:60  非常に／極めて／著しく  「著しく」
-         → 程度を数字か事実で示す。
+  1:1  現代社会において／近年において  「現代社会において」
+         → 時代の前置きを落として、具体を書く。
   1:75  浮き彫り  「浮き彫り」
          → 何が分かったのかを直接書く。
   1:87  重要なのは〜  「重要なのは」
          → 「重要」と言わず、重要な中身を主語にする。
   1:112  〜ではないでしょうか  「ではないでしょうか」
          → 問いかけで逃げず、主張をそのまま書く。
+  1:122  本記事では／この記事では  「本記事では」
+         → 記事の自己紹介は要らない。用件から書く。
+  1:156  〜していきます／していきましょう  「していきます」
+         → 「する」で終える。
+
+  文体メモ（点数に含めない・文体や記法の選択）
+  1:60  非常に／極めて／著しく  「著しく」
+
+  観察（点数に含めない）
+  文の長さが揃っている（CV 0.088、目安 0.45 未満は単調）
 ```
 
 ### オプション
@@ -48,7 +62,9 @@ pbpaste | npx github:kichiemon/slop-ja check -
 | --- | --- |
 | `--json` | 結果を JSON で出力（`score` / `hits` / `byCategory` など） |
 | `--score-only` | 点数のみ |
-| `--min <n>` | 点数が n 未満なら終了コード 1（CI 用） |
+| `--min <n>` | 点数が n 未満なら終了コード 1 |
+| `--max <n>` | 点数が n 以上なら終了コード 1（基準として使う） |
+| `--feedback` | 指摘を AI に渡せる修正指示文に整形して出力 |
 | `--min-weight <n>` | 重み n 未満の指摘を無視（1〜3） |
 | `--ignore id,id` | 特定の規則を無効化 |
 | `--no-color` | 色なし（`NO_COLOR` 環境変数も可） |
@@ -62,10 +78,10 @@ pbpaste | npx github:kichiemon/slop-ja check -
   uses: kichiemon/slop-ja/action@main
   with:
     files: "content/**/*.md"
-    min: 40
+    max: 15   # 15 点以上なら失敗
 ```
 
-点数のほか、指摘を PR のチェック出力に表示します。
+点数のほか、指摘を PR のチェック出力に表示します。`max` を指定すると、基準を超えた PR を落とせます（`min` は逆に、下回ったら落とす）。
 
 ### ブラウザで試す
 

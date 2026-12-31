@@ -102,7 +102,9 @@ ta.addEventListener("input", render);
 for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-sample]")) {
   btn.addEventListener("click", () => {
     ta.value = SAMPLES[btn.dataset.sample ?? "ai"] ?? "";
-    render();
+    (window as unknown as { __slopCard?: typeof drawCard }).__slopCard = drawCard;
+
+render();
     ta.focus();
   });
 }
@@ -119,5 +121,128 @@ copyBtn.addEventListener("click", async () => {
 });
 
 document.getElementById("rulecount")!.textContent = `${RULES.length} 本`;
+
+const shareX = document.getElementById("share-x") as HTMLButtonElement | null;
+const saveCard = document.getElementById("save-card") as HTMLButtonElement | null;
+const SITE = "https://slop-ja.pages.dev/";
+
+shareX?.addEventListener("click", () => {
+  if (!lastReport) return;
+  const label = LEVEL_LABELS[lastReport.level];
+  const text = `日本語の slop 判定ツール「slop-ja」で自分の文章を採点したら ${lastReport.score} 点（${label}）でした。貼るだけで採点できます。`;
+  window.open(
+    `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(SITE)}`,
+    "_blank",
+    "noopener",
+  );
+});
+
+async function drawCard(r: Report): Promise<HTMLCanvasElement> {
+  const W = 1200;
+  const H = 630;
+  const c = document.createElement("canvas");
+  c.width = W;
+  c.height = H;
+  const g = c.getContext("2d")!;
+  try {
+    await (document as unknown as { fonts?: { ready: Promise<unknown> } }).fonts?.ready;
+  } catch {
+    /* fonts 未対応でも続行 */
+  }
+  const paper = "#f7f1e4";
+  const ink = "#1d1a16";
+  const accent = "#9c2f1b";
+  const mute = "#7c7468";
+
+  g.fillStyle = paper;
+  g.fillRect(0, 0, W, H);
+  // frame
+  g.strokeStyle = ink;
+  g.lineWidth = 2;
+  g.strokeRect(28, 28, W - 56, H - 56);
+
+  // masthead
+  g.fillStyle = ink;
+  g.font = '700 26px "JetBrains Mono", monospace';
+  g.fillText("slop-ja", 64, 82);
+  g.fillStyle = accent;
+  g.fillText("—", 178, 82);
+  g.fillStyle = mute;
+  g.font = '400 20px "Noto Sans JP", sans-serif';
+  g.textAlign = "right";
+  g.fillText("slop-ja.pages.dev", W - 64, 82);
+  g.textAlign = "left";
+
+  // score
+  const label = LEVEL_LABELS[r.level];
+  g.fillStyle = ink;
+  g.font = '800 220px "Shippori Mincho B1", serif';
+  g.fillText(String(r.score), 64, 360);
+  const numW = g.measureText(String(r.score)).width;
+  g.font = '400 34px "JetBrains Mono", monospace';
+  g.fillStyle = mute;
+  g.fillText("/ 100", 64 + numW + 16, 360);
+
+  g.font = '700 44px "Noto Sans JP", sans-serif';
+  g.fillStyle = r.score >= 15 ? accent : ink;
+  g.fillText(label, 68, 430);
+
+  // bar
+  const bx = 64;
+  const bw = W - 128;
+  const by = 462;
+  g.fillStyle = "#e6dccb";
+  g.fillRect(bx, by, bw, 10);
+  g.fillStyle = accent;
+  g.fillRect(bx, by, (bw * r.score) / 100, 10);
+
+  // top hits
+  const hits = r.hits.filter((h) => h.tier === "slop").slice(0, 3);
+  g.textAlign = "right";
+  let y = 212;
+  if (hits.length) {
+    g.fillStyle = mute;
+    g.font = '400 18px "Noto Sans JP", sans-serif';
+    g.fillText("指摘", W - 64, 168);
+    for (const h of hits) {
+      g.fillStyle = ink;
+      g.font = '700 26px "Noto Sans JP", sans-serif';
+      g.fillText(h.label.length > 18 ? h.label.slice(0, 18) + "…" : h.label, W - 64, y);
+      y += 38;
+      g.fillStyle = mute;
+      g.font = '400 19px "Noto Sans JP", sans-serif';
+      const adv = h.advice.length > 26 ? h.advice.slice(0, 26) + "…" : h.advice;
+      g.fillText(adv, W - 64, y);
+      y += 46;
+    }
+  } else {
+    g.fillStyle = mute;
+    g.font = '400 22px "Noto Sans JP", sans-serif';
+    g.fillText("指摘なし", W - 64, 212);
+  }
+  g.textAlign = "left";
+
+  // footer
+  g.fillStyle = mute;
+  g.font = '400 22px "Noto Sans JP", sans-serif';
+  g.fillText("日本語の slop を、その場で採点。", 64, H - 64);
+  return c;
+}
+
+saveCard?.addEventListener("click", async () => {
+  if (!lastReport) return;
+  const r = lastReport;
+  const c = await drawCard(r);
+  c.toBlob((blob) => {
+    if (!blob) return;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `slop-ja-${r.score}.png`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  }, "image/png");
+});
+
+(window as unknown as { __slopCard?: typeof drawCard }).__slopCard = drawCard;
 
 render();
