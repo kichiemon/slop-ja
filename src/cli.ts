@@ -60,7 +60,7 @@ function parseArgs(argv: string[]): Opts {
       process.stdout.write(HELP);
       process.exit(0);
     } else if (a === "-v" || a === "--version") {
-      process.stdout.write("0.4.0\n");
+      process.stdout.write("0.5.0\n");
       process.exit(0);
     } else if (a === "--json") o.json = true;
     else if (a === "--score-only") o.scoreOnly = true;

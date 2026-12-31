@@ -47,7 +47,7 @@ function parseArgs(argv) {
             process.exit(0);
         }
         else if (a === "-v" || a === "--version") {
-            process.stdout.write("0.4.0\n");
+            process.stdout.write("0.5.0\n");
             process.exit(0);
         }
         else if (a === "--json")
